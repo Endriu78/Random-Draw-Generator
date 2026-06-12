@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Random Draw Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--sur:#161c27;--sur2:#1c2535;--sur3:#222d3f;
+  --brd:#2a3548;--brd2:#36435a;
+  --gold:#f5c842;--gold2:#3d2a00;--gold3:#7a5500;
+  --grn:#1d9e75;--grn2:#0a3d2d;
+  --red:#e24b4a;--red2:#4a1515;
+  --blu:#378add;--blu2:#0c2d52;
+  --txt:#e2e8f0;--txt2:#8b9ab0;--txt3:#4d5f78;
+  --r:12px;--rs:9px;
+}
+body.light{
+  --bg:#f0f4f8;--sur:#fff;--sur2:#e8eef4;--sur3:#dde6f0;
+  --brd:#c0d0e0;--brd2:#a0b8cc;
+  --gold:#b07d00;--gold2:#fff8e0;--gold3:#8a5e00;
+  --grn:#15805e;--grn2:#d0f0e4;
+  --red:#c0392b;--red2:#fde8e8;
+  --blu:#2563b0;--blu2:#dbeafe;
+  --txt:#1a2535;--txt2:#4a5f78;--txt3:#8a9ab0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;background:var(--bg);color:var(--txt);font-family:'DM Mono',monospace;font-size:16px;transition:background .2s,color .2s}
+
+.hdr{background:var(--sur);border-bottom:2px solid var(--gold);padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50}
+.logo{width:40px;height:40px;flex-shrink:0;background:var(--gold2);border:2px solid var(--gold);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.brand{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--gold);line-height:1.2}
+.brand-sub{font-size:10px;color:var(--txt2);margin-top:1px}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:6px}
+.theme-btn{background:var(--sur2);border:1px solid var(--brd2);border-radius:8px;color:var(--txt);cursor:pointer;padding:5px 10px;font-size:16px}
+
+/* TABS */
+.tabs{display:flex;background:var(--sur);border-bottom:1px solid var(--brd);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab{padding:11px 14px;font-size:13px;font-weight:600;color:var(--txt2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0;font-family:'Syne',sans-serif}
+.tab.on{color:var(--gold);border-bottom-color:var(--gold)}
+
+.wrap{max-width:700px;margin:0 auto;padding:14px}
+.pg{display:none}.pg.on{display:block}
+
+/* CARDS */
+.card{background:var(--sur);border:1px solid var(--brd);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.sec{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:11px;display:flex;align-items:center;gap:7px}
+.sec::before{content:'';width:3px;height:15px;background:var(--gold);border-radius:2px;flex-shrink:0}
+.lbl{display:block;font-size:11px;color:var(--txt2);margin-bottom:4px;letter-spacing:.3px;text-transform:uppercase}
+
+input,textarea,select{width:100%;padding:9px 11px;border:1px solid var(--brd2);border-radius:var(--rs);background:var(--sur2);color:var(--txt);font-size:16px;font-family:'DM Mono',monospace;outline:none;transition:border-color .15s;-webkit-appearance:none}
+input:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:90px;resize:vertical;line-height:1.7}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+
+/* BUTTONS */
+.btn{padding:9px 13px;border:1px solid var(--brd2);border-radius:var(--rs);background:var(--sur2);color:var(--txt);font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:'Syne',sans-serif;font-weight:700;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.96)}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:#1a1000;width:100%;justify-content:center;font-size:16px;padding:13px}
+.btn-gold:hover{background:#e6b800}
+.btn-gold:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-g{background:var(--grn2);border-color:var(--grn);color:var(--grn)}
+.btn-r{background:transparent;border-color:var(--red);color:var(--red);padding:5px 9px;font-size:12px}
+.btn-ghost{background:transparent;border-color:var(--brd2);color:var(--txt2);padding:6px 10px;font-size:12px}
+.btn-ghost.on{border-color:var(--gold);color:var(--gold);background:var(--gold2)}
+.btn-print{background:var(--blu2);border-color:var(--blu);color:var(--blu)}
+.btn-reset{background:var(--red2);border-color:var(--red);color:var(--red)}
+
+/* WORKER LIST */
+.worker-picker{background:var(--sur2);border:1px solid var(--brd2);border-radius:var(--rs);max-height:280px;overflow-y:auto;margin-bottom:8px}
+.wp-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--brd);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .1s}
+.wp-row:last-child{border-bottom:none}
+.wp-row.sel{background:var(--gold2)}
+.wp-row.sel .wp-cb{background:var(--gold);border-color:var(--gold);color:#1a1000}
+.wp-cb{width:20px;height:20px;border:2px solid var(--brd2);border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:700;transition:all .1s}
+.wp-name{font-size:15px;font-family:'Syne',sans-serif;font-weight:600;flex:1}
+.wp-del{opacity:0;pointer-events:none;padding:3px 7px;font-size:11px}
+.wp-row:hover .wp-del{opacity:1;pointer-events:auto}
+.sel-bar{display:flex;align-items:center;gap:6px;margin-bottom:7px;flex-wrap:wrap}
+.sel-count{font-size:12px;color:var(--txt2);flex:1}
+
+/* ADD WORKER ROW */
+.add-row{display:flex;gap:8px;margin-bottom:10px}
+.add-row input{flex:1}
+
+/* SPINNER */
+.spinner-wrap{background:var(--sur);border:2px solid var(--gold);border-radius:var(--r);padding:22px 14px;text-align:center;margin-bottom:12px;display:none}
+.spin-lbl{font-size:11px;color:var(--txt2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.spin-name{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--gold);min-height:44px;display:flex;align-items:center;justify-content:center}
+.spin-name.go{animation:spf .09s linear infinite}
+.spin-name.slow{animation:spf .3s linear infinite}
+.spin-name.stop{animation:none;font-size:34px}
+.spin-prog{font-size:12px;color:var(--txt2);margin-top:10px}
+@keyframes spf{0%{opacity:.2;transform:translateY(-5px)}50%{opacity:1;transform:none}100%{opacity:.2;transform:translateY(5px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+
+/* RESULTS */
+.res-meta{font-size:12px;color:var(--txt2);padding:8px 11px;background:var(--sur2);border-radius:var(--rs);border:1px solid var(--brd);margin-bottom:11px;line-height:1.6}
+.res-meta b{color:var(--gold)}
+.win-row{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:var(--rs);margin-bottom:6px;background:var(--gold2);border:2px solid var(--gold);animation:pop .35s cubic-bezier(.34,1.56,.64,1) both}
+.lose-row{display:flex;align-items:center;gap:10px;padding:8px 13px;border-radius:var(--rs);margin-bottom:4px;background:var(--sur2);border:1px solid var(--brd);opacity:.5}
+.rn{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--gold);min-width:34px;text-align:center}
+.rn.dim{color:var(--txt3);font-size:14px}
+.rnm{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;flex:1}
+.rnm.dim{color:var(--txt2);font-weight:400}
+.win-badge{font-size:10px;padding:2px 8px;border-radius:20px;background:var(--gold);color:#1a1000;font-weight:800;font-family:'Syne',sans-serif}
+.nsec-hdr{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.4px;margin:10px 0 5px}
+
+/* HISTORY */
+.hist-item{background:var(--sur2);border:1px solid var(--brd);border-radius:var(--rs);padding:10px 12px;margin-bottom:6px}
+.hist-top{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.hist-title{font-family:'Syne',sans-serif;font-weight:700;font-size:13px}
+.hist-badge{font-size:10px;padding:2px 7px;border-radius:20px;background:var(--gold2);color:var(--gold);border:1px solid var(--gold3);font-weight:700}
+.hist-ts{font-size:10px;color:var(--txt3);margin-left:auto}
+.hist-winners{color:var(--gold);font-size:12px;font-weight:700}
+.empty{padding:20px;text-align:center;color:var(--txt3);font-size:14px}
+
+/* DIVIDER */
+.divider{border:none;border-top:1px solid var(--brd);margin:12px 0}
+
+/* TEAM BADGES */
+.tbadge{font-size:10px;font-weight:700;font-family:'Syne',sans-serif;padding:2px 8px;border-radius:20px;white-space:nowrap;display:inline-flex;align-items:center;gap:3px;border:1px solid var(--brd2);background:var(--sur3);color:var(--txt2);flex-shrink:0}
+.tbadge.t-phoenix{background:rgba(226,75,74,.16);border-color:var(--red);color:var(--red)}
+.tbadge.t-kiwi{background:rgba(29,158,117,.16);border-color:var(--grn);color:var(--grn)}
+.tbadge.t-condors{background:rgba(55,138,221,.16);border-color:var(--blu);color:var(--blu)}
+.tbadge.t-emus{background:rgba(245,200,66,.16);border-color:var(--gold3);color:var(--gold)}
+.tbadge.t-none{background:var(--sur3);border-color:var(--brd2);color:var(--txt3)}
+/* TEAM FILTER ROW */
+.team-filt-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+/* SORT ROW */
+.sort-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.sort-lbl{font-size:11px;color:var(--txt2);text-transform:uppercase;letter-spacing:.3px;margin-right:2px}
+.lang-btns{display:flex;gap:3px;margin-right:2px}
+.lang-btn{background:var(--sur2);border:1px solid var(--brd2);border-radius:6px;color:var(--txt2);cursor:pointer;padding:4px 9px;font-size:11px;font-weight:700;font-family:'Syne',sans-serif;-webkit-tap-highlight-color:transparent;transition:all .15s}
+.lang-btn.on{background:var(--gold2);border-color:var(--gold);color:var(--gold)}
+/* WORKER MANAGE ROW with team select */
+.wm-row{display:flex;align-items:center;gap:9px;padding:9px 12px;border-bottom:1px solid var(--brd)}
+.wm-row:last-child{border-bottom:none}
+.wm-name{font-size:15px;font-family:'Syne',sans-serif;font-weight:600;flex:1;min-width:80px}
+.wm-team-sel{width:auto;min-width:115px;padding:6px 8px;font-size:12px;flex-shrink:0}
+.add-team-sel{width:auto;min-width:120px;flex-shrink:0}
+/* EXPORT / IMPORT */
+.io-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:480px){.io-grid{grid-template-columns:1fr}}
+.btn-io{background:var(--blu2);border-color:var(--blu);color:var(--blu);justify-content:center;font-size:13px;padding:10px}
+.io-msg{margin-top:10px;font-size:11px;line-height:1.5;padding:9px 11px;border-radius:var(--rs);background:var(--grn2);border:1px solid var(--grn);color:var(--grn)}
+.io-msg.err{background:var(--red2);border-color:var(--red);color:var(--red)}
+
+@media(max-width:480px){.g2{grid-template-columns:1fr}.wrap{padding:10px}.brand{font-size:14px}}
+@media print{
+  .hdr,.tabs,.btn,.add-row,.sel-bar,.spinner-wrap,.card:has([data-print=hide]){display:none!important}
+  .win-row{background:#fff8e0!important;border:2px solid #b07d00!important;break-inside:avoid}
+  .lose-row{break-inside:avoid;opacity:.6!important}
+  .rnm,.rn,.res-meta{color:#000!important}
+  .win-badge{background:#b07d00!important;color:#fff!important}
+  .res-meta{background:#f5f5f5!important}
+  .card{border:1px solid #ddd!important;background:#fff!important}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">🎰</div>
+  <div>
+    <div class="brand">Random Draw Generator</div>
+    <div class="brand-sub">Standalone Tool — Encirc · The Park</div>
+  </div>
+  <div class="hdr-r">
+    <div class="lang-btns">
+      <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" data-lang="es" onclick="setLang('es')">ES</button>
+      <button class="lang-btn" data-lang="pl" onclick="setLang('pl')">PL</button>
+    </div>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle theme">☀️</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" id="tab-draw" onclick="showPg('draw',this)" data-i18n="tabDraw">🎲 Draw</div>
+  <div class="tab" id="tab-workers" onclick="showPg('workers',this)" data-i18n="tabWorkers">👤 Workers</div>
+  <div class="tab" id="tab-history" onclick="showPg('history',this)" data-i18n="tabHistory">📜 History</div>
+</div>
+
+<div class="wrap">
+
+  <!-- ===== DRAW PAGE ===== -->
+  <div class="pg on" id="pg-draw">
+
+    <!-- SETTINGS -->
+    <div class="card">
+      <div class="sec" data-i18n="drawSettings">Draw Settings</div>
+      <div class="g2">
+        <div>
+          <label class="lbl" data-i18n="numWinners">Number of Winners</label>
+          <input type="number" id="slots" value="1" min="1" max="500">
+        </div>
+        <div>
+          <label class="lbl" data-i18n="drawTitleLbl">Draw Title (optional)</label>
+          <input type="text" id="drawTitle" placeholder="e.g. Saturday OT Draw" data-i18n-ph="drawTitlePh">
+        </div>
+      </div>
+    </div>
+
+    <!-- WORKER PICKER -->
+    <div class="card">
+      <div class="sec" data-i18n="selectWorkers">Select Workers</div>
+      <div class="sort-row">
+        <span class="sort-lbl" data-i18n="sortLbl">Sort:</span>
+        <button class="btn btn-ghost" data-sort="alpha" data-i18n="sortAlpha" onclick="setSort('alpha')">A–Z</button>
+        <button class="btn btn-ghost" data-sort="team" data-i18n="sortTeamBtn" onclick="setSort('team')">Team</button>
+      </div>
+      <div class="team-filt-row" id="teamFiltRow"></div>
+      <div class="sel-bar">
+        <span id="selCount" class="sel-count">0 selected</span>
+        <button class="btn btn-ghost" data-i18n="selectAll" onclick="selectAll()">Select All</button>
+        <button class="btn btn-ghost" data-i18n="clearSel" onclick="clearSel()">Clear</button>
+      </div>
+      <div class="worker-picker" id="workerPicker">
+        <div class="empty">No workers yet. Add workers in the Workers tab.</div>
+      </div>
+    </div>
+
+    <!-- EXTRA NAMES -->
+    <div class="card">
+      <div class="sec" data-i18n="extraNamesTitle">Extra Names (optional)</div>
+      <p style="font-size:12px;color:var(--txt2);margin-bottom:8px" data-i18n="extraNamesHint">Add one-off names not in the worker list. One per line.</p>
+      <textarea id="extraNames" placeholder="Temp Worker 1&#10;Agency Staff" data-i18n-ph="extraNamesPh"></textarea>
+      <div style="font-size:11px;color:var(--txt3);margin-top:4px" id="extraCount">0 extra names</div>
+    </div>
+
+    <!-- DRAW BUTTON -->
+    <button class="btn btn-gold" id="drawBtn" data-i18n="startDraw" onclick="startDraw()">🎲 Start Draw</button>
+
+    <!-- SPINNER -->
+    <div class="spinner-wrap" id="spinnerWrap">
+      <div class="spin-lbl" id="spinLbl">Selecting winner 1...</div>
+      <div class="spin-name go" id="spinName">—</div>
+      <div class="spin-prog" id="spinProg"></div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="card" id="resultCard" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <div class="sec" style="margin:0" data-i18n="resultsTitle">🏆 Results</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-print" data-i18n="printBtn" onclick="printResult()">🖨 Print</button>
+          <button class="btn btn-reset" data-i18n="newDraw" onclick="resetDraw()">↺ New Draw</button>
+        </div>
+      </div>
+      <div class="res-meta" id="resMeta"></div>
+      <div id="resBody"></div>
+    </div>
+
+  </div><!-- end draw page -->
+
+  <!-- ===== WORKERS PAGE ===== -->
+  <div class="pg" id="pg-workers">
+    <div class="card">
+      <div class="sec" data-i18n="manageWorkers">Manage Workers</div>
+      <div class="add-row">
+        <input type="text" id="newWorkerName" placeholder="Worker name..." data-i18n-ph="workerNamePh" onkeydown="if(event.key==='Enter')addWorker()">
+        <select id="newWorkerTeam" class="add-team-sel"></select>
+        <button class="btn btn-g" data-i18n="addBtn" onclick="addWorker()">+ Add</button>
+      </div>
+      <div class="sort-row">
+        <span class="sort-lbl" data-i18n="sortLbl">Sort:</span>
+        <button class="btn btn-ghost" data-sort="alpha" data-i18n="sortAlpha" onclick="setSort('alpha')">A–Z</button>
+        <button class="btn btn-ghost" data-sort="team" data-i18n="sortTeamBtn" onclick="setSort('team')">Team</button>
+      </div>
+      <div id="workerListManage">
+        <div class="empty">No workers yet.</div>
+      </div>
+    </div>
+
+    <!-- BACKUP / TRANSFER -->
+    <div class="card">
+      <div class="sec" data-i18n="backupTransfer">Backup &amp; Transfer</div>
+      <div class="io-grid">
+        <button class="btn btn-io" data-i18n="exportWorkersBtn" onclick="exportWorkers()">⬇ Export Workers</button>
+        <button class="btn btn-io" data-i18n="importWorkersBtn" onclick="document.getElementById('importWorkersFile').click()">⬆ Import Workers</button>
+        <button class="btn btn-io" data-i18n="exportBackupBtn" onclick="exportBackup()">📦 Export Full Backup</button>
+        <button class="btn btn-io" data-i18n="restoreBackupBtn" onclick="document.getElementById('restoreBackupFile').click()">♻ Restore Backup</button>
+      </div>
+      <div id="ioMsg" class="io-msg" style="display:none"></div>
+      <input type="file" id="importWorkersFile" accept=".json,application/json" style="display:none" onchange="importWorkers(this)">
+      <input type="file" id="restoreBackupFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)">
+    </div>
+
+    <div style="font-size:11px;color:var(--txt3);text-align:center;padding:8px">
+      <span data-i18n="workersLocalNote">Workers are stored locally in this browser. They are not connected to any other application.</span>
+    </div>
+  </div>
+
+  <!-- ===== HISTORY PAGE ===== -->
+  <div class="pg" id="pg-history">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <div class="sec" style="margin:0" data-i18n="drawHistoryTitle">📜 Draw History</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-io" data-i18n="exportHistBtn" onclick="exportHistory()">⬇ Export</button>
+          <button class="btn btn-io" data-i18n="importHistBtn" onclick="document.getElementById('importHistoryFile').click()">⬆ Import</button>
+          <button class="btn btn-r" data-i18n="clearAllBtn" onclick="clearHistory()">🗑 Clear All</button>
+        </div>
+      </div>
+      <div id="histIoMsg" class="io-msg" style="display:none"></div>
+      <input type="file" id="importHistoryFile" accept=".json,application/json" style="display:none" onchange="importHistory(this)">
+      <div id="historyList"><div class="empty">No draws recorded yet.</div></div>
+    </div>
+  </div>
+
+</div><!-- end wrap -->
+
+<script>
+// ============================================================
+// COMPLETELY STANDALONE — NO CONNECTION TO EOL APP
+// Own localStorage keys: rdg_workers, rdg_history, rdg_theme
+// ============================================================
+
+var WK_KEY   = 'rdg_workers';
+var HIST_KEY = 'rdg_history';
+var TH_KEY   = 'rdg_theme';
+var SORT_KEY = 'rdg_sort';
+var LANG_KEY = 'rdg_lang';
+var APP_VER  = 'RDG-1.0';   // standalone Random Draw Generator version tag
+var HIST_MAX = 100;         // history cap (matches saveHistory limit)
+
+// ===== LANGUAGE SYSTEM =====
+// rdg_lang: 'en' | 'es' | 'pl'
+var LANGS = {
+  en: {
+    tabDraw:'🎲 Draw', tabWorkers:'👤 Workers', tabHistory:'📜 History',
+    drawSettings:'Draw Settings', numWinners:'Number of Winners',
+    drawTitleLbl:'Draw Title (optional)', drawTitlePh:'e.g. Saturday OT Draw',
+    selectWorkers:'Select Workers',
+    sortLbl:'Sort:', sortAlpha:'A\u2013Z', sortTeamBtn:'Team',
+    allTeams:'All', selectAll:'Select All', clearSel:'Clear',
+    extraNamesTitle:'Extra Names (optional)',
+    extraNamesHint:'Add one-off names not in the worker list. One per line.',
+    extraNamesPh:'Temp Worker 1\nAgency Staff',
+    startDraw:'\uD83C\uDFB2 Start Draw',
+    resultsTitle:'\uD83C\uDFC6 Results', printBtn:'\uD83D\uDDB8 Print', newDraw:'\u21BA New Draw',
+    winnerBadge:'Winner', notSelected:'Not Selected',
+    manageWorkers:'Manage Workers', workerNamePh:'Worker name...', addBtn:'+ Add',
+    noTeam:'No team',
+    backupTransfer:'Backup & Transfer',
+    exportWorkersBtn:'\u2B07 Export Workers', importWorkersBtn:'\u2B06 Import Workers',
+    exportBackupBtn:'\uD83D\uDCE6 Export Full Backup', restoreBackupBtn:'\u267B Restore Backup',
+    workersLocalNote:'Workers are stored locally in this browser. They are not connected to any other application.',
+    drawHistoryTitle:'\uD83D\uDCDC Draw History',
+    exportHistBtn:'\u2B07 Export', importHistBtn:'\u2B06 Import', clearAllBtn:'\uD83D\uDDD1 Clear All',
+    noWorkersYetPicker:'No workers yet. Add workers in the Workers tab.',
+    noWorkersInTeam:'No workers in this team.',
+    noWorkersYetManage:'No workers yet. Type a name above and click + Add.',
+    noDrawsYet:'No draws recorded yet.', histLoadErr:'Could not load history.',
+    selCountOne:'{n} worker selected', selCountMany:'{n} workers selected',
+    extraCountOne:'{n} extra name', extraCountMany:'{n} extra names',
+    selectingWinner:'Selecting winner {r} of {s}...',
+    selectedSoFar:'Selected so far: {names}',
+    defaultTitle:'Random Draw',
+    resultMeta:'{w} winner from {a} entries', resultMetaPlural:'{w} winners from {a} entries',
+    alertSelectWorker:'Select at least one worker or add extra names.',
+    confirmTooManyWinners:'{s} winners requested but only {p} names available.\nAll names will win. Continue?',
+    confirmClearHistory:'Clear all draw history?',
+    alertNoPrint:'No result to print.',
+    confirmDeleteWorker:'Remove {name} from the list?',
+    alertDuplicate:'{name} is already in the list.',
+    toastHistCleared:'History cleared', toastWorkersImported:'Workers imported',
+    toastHistImported:'History imported', toastBackupRestored:'Backup restored',
+    toastAdded:'Added: {name}', toastAddedTeam:'Added: {name} ({team})',
+    toastTeamSet:'{name} \u2192 {team}', toastNoTeamSet:'{name} \u2192 No team',
+    ioNoWorkers:'No workers to export.',
+    ioEmailNote:'File exported. You can attach this JSON file to an email and import it on another device.',
+    ioReadErr:'Could not read file: not valid JSON.',
+    ioFileErr:'Could not read the file.',
+    ioNoWorkersList:'This file does not contain a workers list.',
+    ioImportDone:'Import complete: {a} added, {u} team(s) updated.',
+    ioNoHistory:'No history to export.',
+    ioNoHistoryFile:'This file does not contain draw history.',
+    ioHistMerged:'History merged: {a} new record(s) added.',
+    ioNotBackup:'This file is not a valid backup.',
+    ioConfirmRestore:'This will replace current workers and history. Continue?',
+    ioBackupRestored:'Backup restored. Workers and history have been replaced.',
+    printWinner:'WINNER', printNotSelected:'Not selected',
+    printColNum:'#', printColName:'Name', printColTeam:'Team', printColResult:'Result',
+    printFooter:'Random Draw Generator \u2014 Encirc \u00B7 The Park',
+    printBtn2:'\uD83D\uDDB8 Print / Save as PDF',
+    printWinnerCount:'{w} winner from {a} entries',
+    printWinnerCountPlural:'{w} winners from {a} entries'
+  },
+  es: {
+    tabDraw:'🎲 Sorteo', tabWorkers:'👤 Trabajadores', tabHistory:'📜 Historial',
+    drawSettings:'Configuraci\u00F3n del Sorteo', numWinners:'N\u00FAmero de Ganadores',
+    drawTitleLbl:'T\u00EDtulo del Sorteo (opcional)', drawTitlePh:'ej. Sorteo OT S\u00E1bado',
+    selectWorkers:'Seleccionar Trabajadores',
+    sortLbl:'Ordenar:', sortAlpha:'A\u2013Z', sortTeamBtn:'Equipo',
+    allTeams:'Todos', selectAll:'Seleccionar Todo', clearSel:'Limpiar',
+    extraNamesTitle:'Nombres Extra (opcional)',
+    extraNamesHint:'A\u00F1ade nombres que no est\u00E1n en la lista. Uno por l\u00EDnea.',
+    extraNamesPh:'Trabajador Temporal 1\nPersonal de Agencia',
+    startDraw:'\uD83C\uDFB2 Iniciar Sorteo',
+    resultsTitle:'\uD83C\uDFC6 Resultados', printBtn:'\uD83D\uDDB8 Imprimir', newDraw:'\u21BA Nuevo Sorteo',
+    winnerBadge:'Ganador', notSelected:'No Seleccionado',
+    manageWorkers:'Gestionar Trabajadores', workerNamePh:'Nombre del trabajador...', addBtn:'+ A\u00F1adir',
+    noTeam:'Sin equipo',
+    backupTransfer:'Copia de Seguridad y Transferencia',
+    exportWorkersBtn:'\u2B07 Exportar Trabajadores', importWorkersBtn:'\u2B06 Importar Trabajadores',
+    exportBackupBtn:'\uD83D\uDCE6 Copia de Seguridad Completa', restoreBackupBtn:'\u267B Restaurar Copia',
+    workersLocalNote:'Los trabajadores se guardan localmente en este navegador. No est\u00E1n conectados a ninguna otra aplicaci\u00F3n.',
+    drawHistoryTitle:'\uD83D\uDCDC Historial de Sorteos',
+    exportHistBtn:'\u2B07 Exportar', importHistBtn:'\u2B06 Importar', clearAllBtn:'\uD83D\uDDD1 Limpiar Todo',
+    noWorkersYetPicker:'No hay trabajadores. A\u00F1ade trabajadores en la pesta\u00F1a Trabajadores.',
+    noWorkersInTeam:'No hay trabajadores en este equipo.',
+    noWorkersYetManage:'No hay trabajadores. Escribe un nombre y haz clic en + A\u00F1adir.',
+    noDrawsYet:'No hay sorteos registrados.', histLoadErr:'No se pudo cargar el historial.',
+    selCountOne:'{n} trabajador seleccionado', selCountMany:'{n} trabajadores seleccionados',
+    extraCountOne:'{n} nombre extra', extraCountMany:'{n} nombres extra',
+    selectingWinner:'Seleccionando ganador {r} de {s}...',
+    selectedSoFar:'Seleccionados hasta ahora: {names}',
+    defaultTitle:'Sorteo Aleatorio',
+    resultMeta:'{w} ganador de {a} participantes', resultMetaPlural:'{w} ganadores de {a} participantes',
+    alertSelectWorker:'Selecciona al menos un trabajador o a\u00F1ade nombres extra.',
+    confirmTooManyWinners:'Se solicitaron {s} ganadores pero solo hay {p} nombres disponibles.\nTodos ganar\u00E1n. \u00BFContinuar?',
+    confirmClearHistory:'\u00BFLimpiar todo el historial de sorteos?',
+    alertNoPrint:'No hay resultados para imprimir.',
+    confirmDeleteWorker:'\u00BFEliminar a {name} de la lista?',
+    alertDuplicate:'{name} ya est\u00E1 en la lista.',
+    toastHistCleared:'Historial limpiado', toastWorkersImported:'Trabajadores importados',
+    toastHistImported:'Historial importado', toastBackupRestored:'Copia restaurada',
+    toastAdded:'A\u00F1adido: {name}', toastAddedTeam:'A\u00F1adido: {name} ({team})',
+    toastTeamSet:'{name} \u2192 {team}', toastNoTeamSet:'{name} \u2192 Sin equipo',
+    ioNoWorkers:'No hay trabajadores para exportar.',
+    ioEmailNote:'Archivo exportado. Puedes adjuntar este archivo JSON a un email e importarlo en otro dispositivo.',
+    ioReadErr:'No se pudo leer el archivo: JSON no v\u00E1lido.',
+    ioFileErr:'No se pudo leer el archivo.',
+    ioNoWorkersList:'Este archivo no contiene una lista de trabajadores.',
+    ioImportDone:'Importaci\u00F3n completa: {a} a\u00F1adidos, {u} equipo(s) actualizado(s).',
+    ioNoHistory:'No hay historial para exportar.',
+    ioNoHistoryFile:'Este archivo no contiene historial de sorteos.',
+    ioHistMerged:'Historial combinado: {a} registro(s) nuevo(s) a\u00F1adido(s).',
+    ioNotBackup:'Este archivo no es una copia de seguridad v\u00E1lida.',
+    ioConfirmRestore:'Esto reemplazar\u00E1 los trabajadores e historial actuales. \u00BFContinuar?',
+    ioBackupRestored:'Copia restaurada. Los trabajadores e historial han sido reemplazados.',
+    printWinner:'GANADOR', printNotSelected:'No seleccionado',
+    printColNum:'#', printColName:'Nombre', printColTeam:'Equipo', printColResult:'Resultado',
+    printFooter:'Generador de Sorteos \u2014 Encirc \u00B7 The Park',
+    printBtn2:'\uD83D\uDDB8 Imprimir / Guardar como PDF',
+    printWinnerCount:'{w} ganador de {a} participantes',
+    printWinnerCountPlural:'{w} ganadores de {a} participantes'
+  },
+  pl: {
+    tabDraw:'🎲 Losowanie', tabWorkers:'👤 Pracownicy', tabHistory:'📜 Historia',
+    drawSettings:'Ustawienia Losowania', numWinners:'Liczba Zwyci\u0119zc\u00F3w',
+    drawTitleLbl:'Tytu\u0142 Losowania (opcjonalnie)', drawTitlePh:'np. Losowanie OT Sobota',
+    selectWorkers:'Wybierz Pracownik\u00F3w',
+    sortLbl:'Sortuj:', sortAlpha:'A\u2013Z', sortTeamBtn:'Zesp\u00F3\u0142',
+    allTeams:'Wszyscy', selectAll:'Zaznacz Wszystkich', clearSel:'Wyczy\u015B\u0107',
+    extraNamesTitle:'Dodatkowe Nazwiska (opcjonalnie)',
+    extraNamesHint:'Dodaj nazwiska spoza listy pracownik\u00F3w. Jedno na lini\u0119.',
+    extraNamesPh:'Pracownik Tymczasowy 1\nPracownik Agencji',
+    startDraw:'\uD83C\uDFB2 Losuj',
+    resultsTitle:'\uD83C\uDFC6 Wyniki', printBtn:'\uD83D\uDDB8 Drukuj', newDraw:'\u21BA Nowe Losowanie',
+    winnerBadge:'Wygra\u0142', notSelected:'Nie Wylosowany',
+    manageWorkers:'Zarz\u0105dzaj Pracownikami', workerNamePh:'Imi\u0119 i nazwisko...', addBtn:'+ Dodaj',
+    noTeam:'Bez zesp.',
+    backupTransfer:'Eksport i Import',
+    exportWorkersBtn:'\u2B07 Eksportuj Pracownik\u00F3w', importWorkersBtn:'\u2B06 Importuj Pracownik\u00F3w',
+    exportBackupBtn:'\uD83D\uDCE6 Pe\u0142na Kopia Zapasowa', restoreBackupBtn:'\u267B Przywr\u00F3\u0107 Kopi\u0119',
+    workersLocalNote:'Pracownicy s\u0105 zapisani lokalnie w tej przegl\u0105darce. Nie s\u0105 po\u0142\u0105czeni z \u017Cadn\u0105 inn\u0105 aplikacj\u0105.',
+    drawHistoryTitle:'\uD83D\uDCDC Historia Losowa\u0144',
+    exportHistBtn:'\u2B07 Eksportuj', importHistBtn:'\u2B06 Importuj', clearAllBtn:'\uD83D\uDDD1 Wyczy\u015B\u0107 Wszystko',
+    noWorkersYetPicker:'Brak pracownik\u00F3w. Dodaj pracownik\u00F3w w zak\u0142adce Pracownicy.',
+    noWorkersInTeam:'Brak pracownik\u00F3w w tym zespole.',
+    noWorkersYetManage:'Brak pracownik\u00F3w. Wpisz imi\u0119 i kliknij + Dodaj.',
+    noDrawsYet:'Brak zapisanych losowa\u0144.', histLoadErr:'Nie mo\u017Cna za\u0142adowa\u0107 historii.',
+    selCountOne:'{n} zaznaczony', selCountMany:'{n} zaznaczonych',
+    extraCountOne:'{n} dodatkowe nazwisko', extraCountMany:'{n} dodatkowych nazwisk',
+    selectingWinner:'Losowanie zwyci\u0119zcy {r} z {s}...',
+    selectedSoFar:'Dotychczas wylosowani: {names}',
+    defaultTitle:'Losowanie',
+    resultMeta:'{w} zwyci\u0119zca spo\u015Br\u00F3d {a} uczestnik\u00F3w',
+    resultMetaPlural:'{w} zwyci\u0119zc\u00F3w spo\u015Br\u00F3d {a} uczestnik\u00F3w',
+    alertSelectWorker:'Wybierz co najmniej jednego pracownika lub dodaj dodatkowe nazwiska.',
+    confirmTooManyWinners:'Poproszono o {s} zwyci\u0119zc\u00F3w, ale dost\u0119pnych jest tylko {p} nazwisk.\nWszyscy wygrają. Kontynuować?',
+    confirmClearHistory:'Wyczy\u015Bci\u0107 ca\u0142\u0105 histori\u0119 losowa\u0144?',
+    alertNoPrint:'Brak wynik\u00F3w do drukowania.',
+    confirmDeleteWorker:'Usun\u0105\u0107 {name} z listy?',
+    alertDuplicate:'{name} jest ju\u017C na li\u015Bcie.',
+    toastHistCleared:'Historia wyczyszczona', toastWorkersImported:'Pracownicy zaimportowani',
+    toastHistImported:'Historia zaimportowana', toastBackupRestored:'Kopia przywr\u00F3cona',
+    toastAdded:'Dodano: {name}', toastAddedTeam:'Dodano: {name} ({team})',
+    toastTeamSet:'{name} \u2192 {team}', toastNoTeamSet:'{name} \u2192 Bez zesp.',
+    ioNoWorkers:'Brak pracownik\u00F3w do eksportu.',
+    ioEmailNote:'Plik wyeksportowany. Mo\u017Cesz do\u0142\u0105czy\u0107 ten plik JSON do wiadomo\u015Bci e-mail i zaimportowa\u0107 go na innym urz\u0105dzeniu.',
+    ioReadErr:'Nie mo\u017Cna odczyta\u0107 pliku: nieprawid\u0142owy format JSON.',
+    ioFileErr:'Nie mo\u017Cna odczyta\u0107 pliku.',
+    ioNoWorkersList:'Ten plik nie zawiera listy pracownik\u00F3w.',
+    ioImportDone:'Import zako\u0144czony: {a} dodanych, {u} zaktualizowanych.',
+    ioNoHistory:'Brak historii do eksportu.',
+    ioNoHistoryFile:'Ten plik nie zawiera historii losowa\u0144.',
+    ioHistMerged:'Historia po\u0142\u0105czona: {a} nowych wpis\u00F3w dodanych.',
+    ioNotBackup:'Ten plik nie jest prawid\u0142ow\u0105 kopi\u0105 zapasow\u0105.',
+    ioConfirmRestore:'To zast\u0105pi obecnych pracownik\u00F3w i histori\u0119. Kontynuowa\u0107?',
+    ioBackupRestored:'Kopia przywr\u00F3cona. Pracownicy i historia zosta\u0142y zast\u0105pione.',
+    printWinner:'WYGRA\u0141', printNotSelected:'Nie wylosowany',
+    printColNum:'#', printColName:'Nazwisko', printColTeam:'Zesp\u00F3\u0142', printColResult:'Wynik',
+    printFooter:'Generator Losowania \u2014 Encirc \u00B7 The Park',
+    printBtn2:'\uD83D\uDDB8 Drukuj / Zapisz jako PDF',
+    printWinnerCount:'{w} zwyci\u0119zca spo\u015Br\u00F3d {a} uczestnik\u00F3w',
+    printWinnerCountPlural:'{w} zwyci\u0119zc\u00F3w spo\u015Br\u00F3d {a} uczestnik\u00F3w'
+  }
+};
+// Translation helper: t('key', {var: value, ...})
+function t(key, vars){
+  var s = (LANGS[_lang]||LANGS.en)[key] || LANGS.en[key] || key;
+  if(vars){ Object.keys(vars).forEach(function(k){ s=s.replace(new RegExp('{'+k+'}','g'),vars[k]); }); }
+  return s;
+}
+
+// ===== TEAMS (standalone, fixed) =====
+var TEAMS = [
+  {id:'Phoenix', label:'Phoenix', icon:'🔥', cls:'t-phoenix'},
+  {id:'Kiwi',    label:'Kiwi',    icon:'🐦', cls:'t-kiwi'},
+  {id:'Condors', label:'Condors', icon:'🦅', cls:'t-condors'},
+  {id:'Emus',    label:'Emus',    icon:'🦆', cls:'t-emus'}
+];
+function teamInfo(id){
+  for(var i=0;i<TEAMS.length;i++){ if(TEAMS[i].id===id) return TEAMS[i]; }
+  return null;
+}
+// HTML for a team badge. Empty/unknown team => translated 'noTeam' string.
+function teamBadge(id){
+  var ti = teamInfo(id);
+  if(!ti) return '<span class="tbadge t-none">'+t('noTeam')+'</span>';
+  return '<span class="tbadge '+ti.cls+'">'+ti.icon+' '+esc(ti.label)+'</span>';
+}
+// Plain-text team label for print view.
+function teamText(id){
+  var ti = teamInfo(id);
+  return ti ? (ti.icon+' '+ti.label) : t('noTeam');
+}
+// Look up a worker's team by their name (results/history work with names).
+function teamForName(name){
+  var lk = String(name).toLowerCase();
+  var w = _workers.find(function(x){ return x.name.toLowerCase()===lk; });
+  return w ? (w.team||'') : '';
+}
+
+var _workers = [];      // [{id, name, team}]
+var _selected = new Set(); // ids of selected workers
+var _running  = false;
+var _last     = null;
+var _isDark   = localStorage.getItem(TH_KEY) !== 'light';
+var _filt     = '';     // active team filter ('' = All)
+var _sort     = localStorage.getItem(SORT_KEY) === 'team' ? 'team' : 'alpha'; // 'alpha' | 'team'
+var _lang     = (['en','es','pl'].indexOf(localStorage.getItem(LANG_KEY)) >= 0 ? localStorage.getItem(LANG_KEY) : 'en');
+
+// ===== LANGUAGE FUNCTIONS =====
+function setLang(lang){
+  if(['en','es','pl'].indexOf(lang)<0) return;
+  _lang=lang;
+  try{localStorage.setItem(LANG_KEY,lang);}catch(e){}
+  applyLang();
+}
+function applyLang(){
+  // Highlight active lang button
+  document.querySelectorAll('.lang-btn').forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-lang')===_lang);
+  });
+  // Update html lang attribute
+  document.documentElement.lang = _lang;
+  // Apply all static text via data-i18n
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    var key=el.getAttribute('data-i18n');
+    var val=t(key);
+    // Preserve leading emoji if element is a button with an icon (use textContent for simple elements)
+    el.textContent=val;
+  });
+  // Apply placeholder translations
+  document.querySelectorAll('[data-i18n-ph]').forEach(function(el){
+    el.placeholder=t(el.getAttribute('data-i18n-ph'));
+  });
+  // Rebuild dynamic widgets that contain translated strings
+  buildTeamFilters();   // rebuilds "All" button text
+  buildTeamSelectors(); // rebuilds "No team" option
+  renderWorkerPicker(); // refreshes empty messages and sel count
+  renderWorkerManage(); // refreshes empty messages
+  loadHistory();        // refreshes empty message
+  updateExtraCount();   // refreshes extra name count
+}
+
+// ===== INIT =====
+function init(){
+  applyTheme();
+  buildTeamSelectors();
+  buildTeamFilters();
+  loadWorkers();
+  updateSortButtons();
+  renderWorkerPicker();
+  renderWorkerManage();
+  loadHistory();
+  document.getElementById('extraNames').addEventListener('input', updateExtraCount);
+  document.getElementById('slots').addEventListener('input', function(){
+    if(parseInt(this.value) < 1) this.value = 1;
+  });
+  setLang(_lang); // apply saved language (also calls applyLang)
+}
+
+// Populate the "add worker" team dropdown
+function buildTeamSelectors(){
+  var sel = document.getElementById('newWorkerTeam');
+  if(sel){
+    sel.innerHTML = '<option value="">'+t('noTeam')+'</option>' +
+      TEAMS.map(function(t){ return '<option value="'+t.id+'">'+t.icon+' '+t.label+'</option>'; }).join('');
+  }
+}
+// Build the All / Emus / Kiwi / Condors / Phoenix filter buttons
+function buildTeamFilters(){
+  var row = document.getElementById('teamFiltRow');
+  if(!row) return;
+  var btns = '<button class="btn btn-ghost on" data-filt="" onclick="setFilt(\'\',this)">'+t('allTeams')+'</button>';
+  // Order requested: Emus, Kiwi, Condors, Phoenix
+  ['Emus','Kiwi','Condors','Phoenix'].forEach(function(id){
+    var ti = teamInfo(id);
+    btns += '<button class="btn btn-ghost" data-filt="'+id+'" onclick="setFilt(\''+id+'\',this)">'+ti.icon+' '+ti.label+'</button>';
+  });
+  row.innerHTML = btns;
+}
+
+// ===== THEME =====
+function applyTheme(){
+  document.body.classList.toggle('light', !_isDark);
+  document.getElementById('themeBtn').textContent = _isDark ? '☀️' : '🌙';
+}
+function toggleTheme(){
+  _isDark = !_isDark;
+  localStorage.setItem(TH_KEY, _isDark ? 'dark' : 'light');
+  applyTheme();
+}
+
+// ===== TABS =====
+function showPg(name, btn){
+  document.querySelectorAll('.pg').forEach(function(p){ p.classList.remove('on'); });
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('on'); });
+  document.getElementById('pg-' + name).classList.add('on');
+  btn.classList.add('on');
+  if(name === 'history') loadHistory();
+}
+
+// ===== WORKERS STORAGE =====
+function loadWorkers(){
+  try{ _workers = JSON.parse(localStorage.getItem(WK_KEY) || '[]'); }
+  catch(e){ _workers = []; }
+  // MIGRATION: ensure every worker has a team field (default '' = No team).
+  // Existing { id, name } workers load safely and gain team:''.
+  var changed = false;
+  _workers.forEach(function(w){
+    if(w.team === undefined || w.team === null){ w.team = ''; changed = true; }
+  });
+  if(changed) saveWorkers();
+}
+function saveWorkers(){
+  try{ localStorage.setItem(WK_KEY, JSON.stringify(_workers)); }
+  catch(e){}
+}
+function addWorker(){
+  var inp = document.getElementById('newWorkerName');
+  var teamSel = document.getElementById('newWorkerTeam');
+  var name = inp.value.trim();
+  var team = teamSel ? teamSel.value : '';
+  if(!name){ inp.focus(); return; }
+  // Check duplicate
+  if(_workers.find(function(w){ return w.name.toLowerCase() === name.toLowerCase(); })){
+    alert(t('alertDuplicate',{name:name}));
+    return;
+  }
+  _workers.push({ id: Date.now() + Math.random() + '', name: name, team: team });
+  saveWorkers();
+  inp.value = '';
+  inp.focus();
+  renderWorkerManage();
+  renderWorkerPicker();
+  toast(team?t('toastAddedTeam',{name:name,team:team}):t('toastAdded',{name:name}));
+}
+// Change a worker's team and persist
+function setWorkerTeam(id, team){
+  var w = _workers.find(function(x){ return x.id === id; });
+  if(!w) return;
+  w.team = team || '';
+  saveWorkers();
+  renderWorkerPicker();
+  renderWorkerManage();
+  toast(team?t('toastTeamSet',{name:w.name,team:team}):t('toastNoTeamSet',{name:w.name}));
+}
+function deleteWorker(id){
+  var w = _workers.find(function(x){ return x.id === id; });
+  if(!w) return;
+  if(!confirm(t('confirmDeleteWorker',{name:w.name}))) return;
+  _workers = _workers.filter(function(x){ return x.id !== id; });
+  _selected.delete(id);
+  saveWorkers();
+  renderWorkerManage();
+  renderWorkerPicker();
+}
+
+// ===== WORKER SORTING =====
+// Team display order for "by team" sort; No team / Unassigned goes last.
+var TEAM_SORT_ORDER = ['Emus','Kiwi','Condors','Phoenix'];
+function teamRank(id){
+  var i = TEAM_SORT_ORDER.indexOf(id);
+  return i < 0 ? TEAM_SORT_ORDER.length : i; // unknown/empty -> last
+}
+// Return a sorted copy of a worker array based on the active sort mode.
+function sortWorkers(arr){
+  var list = arr.slice();
+  if(_sort === 'team'){
+    list.sort(function(a,b){
+      var ra = teamRank(a.team||''), rb = teamRank(b.team||'');
+      if(ra !== rb) return ra - rb;            // group by team order
+      return a.name.localeCompare(b.name);     // then A-Z within team
+    });
+  } else {
+    list.sort(function(a,b){ return a.name.localeCompare(b.name); });
+  }
+  return list;
+}
+function setSort(mode){
+  _sort = (mode === 'team') ? 'team' : 'alpha';
+  try{ localStorage.setItem(SORT_KEY, _sort); }catch(e){}
+  updateSortButtons();
+  renderWorkerManage();
+  renderWorkerPicker();
+}
+// Highlight the active sort button in both toolbars
+function updateSortButtons(){
+  document.querySelectorAll('[data-sort]').forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-sort') === _sort);
+  });
+}
+
+// ===== RENDER WORKER MANAGE (Workers tab) =====
+function renderWorkerManage(){
+  var el = document.getElementById('workerListManage');
+  if(!_workers.length){
+    el.innerHTML = '<div class="empty">'+t('noWorkersYetManage')+'</div>';
+    return;
+  }
+  var sorted = sortWorkers(_workers);
+  el.innerHTML = sorted.map(function(w){
+    var opts = '<option value=""' + (!w.team?' selected':'') + '>No team</option>' +
+      TEAMS.map(function(t){
+        return '<option value="'+t.id+'"'+(w.team===t.id?' selected':'')+'>'+t.icon+' '+t.label+'</option>';
+      }).join('');
+    return '<div class="wm-row">' +
+      '<span class="wm-name">' + esc(w.name) + '</span>' +
+      teamBadge(w.team) +
+      '<select class="wm-team-sel" onchange="setWorkerTeam(\'' + w.id + '\',this.value)">' + opts + '</select>' +
+      '<button class="btn btn-r" onclick="deleteWorker(\'' + w.id + '\')">🗑</button>' +
+      '</div>';
+  }).join('');
+}
+
+// ===== RENDER WORKER PICKER (Draw tab) =====
+function renderWorkerPicker(){
+  var el = document.getElementById('workerPicker');
+  var list = _workers.slice();
+  // Apply team filter
+  if(_filt) list = list.filter(function(w){ return (w.team||'') === _filt; });
+  var sorted = sortWorkers(list);
+  if(!sorted.length){
+    var msg = _filt ? t('noWorkersInTeam') : t('noWorkersYetPicker');
+    el.innerHTML = '<div class="empty">' + msg + '</div>';
+    updateSelCount();
+    return;
+  }
+  el.innerHTML = sorted.map(function(w){
+    var sel = _selected.has(w.id);
+    return '<div class="wp-row' + (sel ? ' sel' : '') + '" onclick="toggleWorker(\'' + w.id + '\')" data-id="' + w.id + '">' +
+      '<div class="wp-cb">' + (sel ? '✓' : '') + '</div>' +
+      '<span class="wp-name">' + esc(w.name) + '</span>' +
+      teamBadge(w.team) +
+      '</div>';
+  }).join('');
+  updateSelCount();
+}
+
+function toggleWorker(id){
+  if(_selected.has(id)) _selected.delete(id);
+  else _selected.add(id);
+  renderWorkerPicker();
+}
+function selectAll(){
+  // Only select workers currently visible under the active team filter
+  _workers.forEach(function(w){
+    if(_filt && (w.team||'') !== _filt) return;
+    _selected.add(w.id);
+  });
+  renderWorkerPicker();
+}
+function clearSel(){
+  _selected.clear();
+  renderWorkerPicker();
+}
+function updateSelCount(){
+  var el = document.getElementById('selCount');
+  var _n=_selected.size;if(el) el.textContent=_n===1?t('selCountOne',{n:_n}):t('selCountMany',{n:_n});
+}
+function setFilt(f, btn){
+  _filt = f;
+  document.querySelectorAll('#teamFiltRow [data-filt]').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  renderWorkerPicker();
+}
+
+function updateExtraCount(){
+  var names = parseExtra();
+  var el = document.getElementById('extraCount');
+  var _en=names.length;if(el) el.textContent=_en===1?t('extraCountOne',{n:_en}):t('extraCountMany',{n:_en});
+}
+function parseExtra(){
+  var raw = document.getElementById('extraNames').value || '';
+  var seen = {};
+  return raw.split('\n').map(function(n){ return n.trim(); }).filter(function(n){
+    if(!n) return false;
+    var k = n.toLowerCase();
+    if(seen[k]) return false;
+    seen[k] = true;
+    return true;
+  });
+}
+
+// ===== BUILD FULL NAME POOL =====
+function buildPool(){
+  var pool = [];
+  var seen = {};
+  // Selected workers first
+  _workers.forEach(function(w){
+    if(!_selected.has(w.id)) return;
+    var k = w.name.toLowerCase();
+    if(seen[k]) return;
+    seen[k] = true;
+    pool.push(w.name);
+  });
+  // Extra manual names
+  parseExtra().forEach(function(name){
+    var k = name.toLowerCase();
+    if(seen[k]) return;
+    seen[k] = true;
+    pool.push(name);
+  });
+  return pool;
+}
+
+// ===== DRAW =====
+function startDraw(){
+  if(_running) return;
+  var pool = buildPool();
+  var slots = Math.max(1, parseInt(document.getElementById('slots').value) || 1);
+  var title = (document.getElementById('drawTitle').value || '').trim() || t('defaultTitle');
+
+  if(!pool.length){ alert(t('alertSelectWorker')); return; }
+  if(slots > pool.length){
+    if(!confirm(t('confirmTooManyWinners',{s:slots,p:pool.length}))) return;
+    slots = pool.length;
+  }
+
+  _running = true;
+  document.getElementById('drawBtn').disabled = true;
+  document.getElementById('resultCard').style.display = 'none';
+  document.getElementById('spinnerWrap').style.display = 'block';
+
+  var remaining = pool.slice();
+  var winners = [];
+  var allNames = pool.slice();
+
+  function pickNext(){
+    if(winners.length >= slots){
+      finish(winners, allNames, title, slots);
+      return;
+    }
+    var round = winners.length + 1;
+    document.getElementById('spinLbl').textContent = t('selectingWinner',{r:round,s:slots});
+    document.getElementById('spinProg').textContent =
+      winners.length > 0 ? t('selectedSoFar',{names:winners.join(', ')}) : '';
+
+    var spinEl = document.getElementById('spinName');
+    spinEl.className = 'spin-name go';
+    var duration = 1300 + Math.random() * 900;
+    var start = Date.now();
+
+    function step(){
+      var elapsed = Date.now() - start;
+      var left = duration - elapsed;
+      if(left <= 0){
+        var winner = remaining[Math.floor(Math.random() * remaining.length)];
+        spinEl.textContent = winner;
+        spinEl.className = 'spin-name stop';
+        winners.push(winner);
+        remaining.splice(remaining.indexOf(winner), 1);
+        setTimeout(function(){
+          if(winners.length < slots) setTimeout(pickNext, 380);
+          else finish(winners, allNames, title, slots);
+        }, 650);
+        return;
+      }
+      if(left < 300) spinEl.className = 'spin-name slow';
+      spinEl.textContent = remaining[Math.floor(Math.random() * remaining.length)];
+      setTimeout(step, left < 300 ? 160 : left < 600 ? 100 : 65);
+    }
+    step();
+  }
+  setTimeout(pickNext, 200);
+}
+
+function finish(winners, allNames, title, slots){
+  _running = false;
+  document.getElementById('drawBtn').disabled = false;
+  document.getElementById('spinnerWrap').style.display = 'none';
+  document.getElementById('resultCard').style.display = 'block';
+
+  var now = new Date();
+  var tsDisplay = now.toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}) +
+    ' at ' + now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+
+  document.getElementById('resMeta').innerHTML =
+    '<b>' + esc(title) + '</b><br>' + tsDisplay + '<br>' +
+    (winners.length===1?t('resultMeta',{w:winners.length,a:allNames.length}):t('resultMetaPlural',{w:winners.length,a:allNames.length}));
+
+  var winSet = {};
+  winners.forEach(function(w){ winSet[w.toLowerCase()] = true; });
+  var html = '';
+  winners.forEach(function(name, i){
+    html += '<div class="win-row" style="animation-delay:' + (i*0.13) + 's">' +
+      '<span class="rn">🏆 ' + (i+1) + '</span>' +
+      '<span class="rnm">' + esc(name) + '</span>' +
+      teamBadge(teamForName(name)) +
+      '<span class="win-badge">'+t('winnerBadge')+'</span></div>';
+  });
+  var non = allNames.filter(function(n){ return !winSet[n.toLowerCase()]; });
+  if(non.length){
+    html += '<div class="nsec-hdr">'+t('notSelected')+' ('+non.length+')</div>';
+    non.forEach(function(n){
+      html += '<div class="lose-row"><span class="rn dim">—</span><span class="rnm dim">' + esc(n) + '</span>' +
+        teamBadge(teamForName(n)) + '</div>';
+    });
+  }
+  document.getElementById('resBody').innerHTML = html;
+
+  _last = {title:title, ts:now.toISOString(), tsDisplay:tsDisplay, winners:winners, allNames:allNames, slots:slots};
+  saveHistory(_last);
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function resetDraw(){
+  document.getElementById('resultCard').style.display = 'none';
+  document.getElementById('spinnerWrap').style.display = 'none';
+  document.getElementById('drawBtn').disabled = false;
+  _running = false;
+}
+
+// ===== HISTORY =====
+function saveHistory(entry){
+  try{
+    var h = JSON.parse(localStorage.getItem(HIST_KEY)||'[]');
+    h.unshift(entry);
+    if(h.length > 100) h = h.slice(0,100);
+    localStorage.setItem(HIST_KEY, JSON.stringify(h));
+  }catch(e){}
+}
+function loadHistory(){
+  var el = document.getElementById('historyList');
+  if(!el) return;
+  try{
+    var h = JSON.parse(localStorage.getItem(HIST_KEY)||'[]');
+    if(!h.length){ el.innerHTML='<div class="empty">'+t('noDrawsYet')+'</div>'; return; }
+    el.innerHTML = h.map(function(d){
+      var dt = new Date(d.ts);
+      var ds = dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) +
+        ' ' + dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+      return '<div class="hist-item">' +
+        '<div class="hist-top">' +
+        '<span class="hist-title">' + esc(d.title||'Draw') + '</span>' +
+        '<span class="hist-badge">' + d.winners.length + '/' + d.allNames.length + '</span>' +
+        '<span class="hist-ts">' + ds + '</span>' +
+        '</div>' +
+        '<div class="hist-winners">' + d.winners.map(function(n){
+          return '🏆 ' + esc(n) + ' ' + teamBadge(teamForName(n));
+        }).join(' · ') + '</div>' +
+        '</div>';
+    }).join('');
+  }catch(e){ el.innerHTML='<div class="empty">'+t('histLoadErr')+'</div>'; }
+}
+function clearHistory(){
+  if(!confirm(t('confirmClearHistory'))) return;
+  try{ localStorage.removeItem(HIST_KEY); }catch(e){}
+  loadHistory();
+  toast(t('toastHistCleared'));
+}
+
+// ===== PRINT =====
+function printResult(){
+  if(!_last){ alert(t('alertNoPrint')); return; }
+  var r = _last;
+  var winSet = {};
+  r.winners.forEach(function(w){ winSet[w.toLowerCase()]=true; });
+  var winRows = r.winners.map(function(n,i){
+    return '<tr style="background:#fff8e0"><td style="padding:9px 12px;font-weight:700;color:#b07d00">'+(i+1)+'.</td>'+
+      '<td style="padding:9px 12px;font-size:15px;font-weight:700">'+esc(n)+'</td>'+
+      '<td style="padding:9px 12px;font-size:12px;color:#555">'+esc(teamText(teamForName(n)))+'</td>'+
+      '<td style="padding:9px 12px"><span style="background:#b07d00;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700">'+t('printWinner')+'</span></td></tr>';
+  }).join('');
+  var loseRows = r.allNames.filter(function(n){ return !winSet[n.toLowerCase()]; }).map(function(n){
+    return '<tr><td style="padding:7px 12px;color:#aaa">—</td>'+
+      '<td style="padding:7px 12px;color:#666">'+esc(n)+'</td>'+
+      '<td style="padding:7px 12px;color:#999;font-size:12px">'+esc(teamText(teamForName(n)))+'</td>'+
+      '<td style="padding:7px 12px;color:#aaa;font-size:12px">'+t('printNotSelected')+'</td></tr>';
+  }).join('');
+  var w = window.open('','_blank');
+  w.document.write('<!DOCTYPE html><html><head><title>'+esc(r.title)+'</title>'+
+    '<style>body{font-family:Arial,sans-serif;padding:28px;max-width:620px;margin:0 auto}'+
+    'h1{font-size:22px;margin-bottom:4px}.meta{color:#555;font-size:13px;margin-bottom:20px;'+
+    'border-left:3px solid #b07d00;padding-left:10px;line-height:1.6}'+
+    'table{width:100%;border-collapse:collapse;font-size:14px}'+
+    'th{background:#f5f5f5;padding:8px 12px;text-align:left;font-size:11px;text-transform:uppercase;'+
+    'letter-spacing:.5px;border-bottom:2px solid #e0e0e0}tr{border-bottom:1px solid #eee}'+
+    '.footer{margin-top:24px;font-size:11px;color:#aaa;border-top:1px solid #eee;padding-top:12px}'+
+    '@media print{.no-print{display:none}}</style></head><body>'+
+    '<h1>🎰 '+esc(r.title)+'</h1>'+
+    '<div class="meta">'+r.tsDisplay+'<br>'+
+    (r.winners.length===1?t('printWinnerCount',{w:r.winners.length,a:r.allNames.length}):t('printWinnerCountPlural',{w:r.winners.length,a:r.allNames.length}))+'</div>'+
+    '<table><thead><tr><th>'+t('printColNum')+'</th><th>'+t('printColName')+'</th><th>'+t('printColTeam')+'</th><th>'+t('printColResult')+'</th></tr></thead>'+
+    '<tbody>'+winRows+loseRows+'</tbody></table>'+
+    '<div class="footer">'+t('printFooter')+'</div>'+
+    '<br class="no-print"><button class="no-print" onclick="window.print()" '+
+    'style="margin-top:16px;padding:10px 20px;background:#b07d00;color:#fff;border:none;'+
+    'border-radius:6px;font-size:14px;cursor:pointer;font-weight:700">'+t('printBtn2')+'</button>'+
+    '</body></html>');
+  w.document.close();
+  setTimeout(function(){ w.print(); }, 400);
+}
+
+// ===== EXPORT / IMPORT / BACKUP =====
+// All fully standalone. Operates only on rdg_workers / rdg_history.
+
+function _todayStr(){
+  var d = new Date();
+  return d.getFullYear() + '-' +
+    String(d.getMonth()+1).padStart(2,'0') + '-' +
+    String(d.getDate()).padStart(2,'0');
+}
+// Trigger a JSON file download
+function _downloadJSON(obj, filename){
+  var blob = new Blob([JSON.stringify(obj, null, 2)], {type:'application/json'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+}
+// Show the email-friendly note (or an error) in a given message box
+function _ioNote(boxId, msg, isErr){
+  var el = document.getElementById(boxId);
+  if(!el) return;
+  el.textContent = msg;
+  el.className = 'io-msg' + (isErr ? ' err' : '');
+  el.style.display = 'block';
+}
+
+// Read a chosen file as text and hand back parsed JSON
+function _readJSONFile(input, onLoad, boxId){
+  var file = input.files && input.files[0];
+  if(!file){ return; }
+  var reader = new FileReader();
+  reader.onload = function(e){
+    var data;
+    try{ data = JSON.parse(e.target.result); }
+    catch(err){ _ioNote(boxId, t('ioReadErr'), true); input.value=''; return; }
+    onLoad(data);
+    input.value = ''; // allow re-selecting the same file later
+  };
+  reader.onerror = function(){ _ioNote(boxId, t('ioFileErr'), true); input.value=''; };
+  reader.readAsText(file);
+}
+
+// ---- WORKERS ----
+function exportWorkers(){
+  if(!_workers.length){ _ioNote('ioMsg', t('ioNoWorkers'), true); return; }
+  var data = _workers.map(function(w){ return { id:w.id, name:w.name, team:w.team||'' }; });
+  _downloadJSON(data, 'RandomDraw_Workers_' + _todayStr() + '.json');
+  _ioNote('ioMsg', t('ioEmailNote'), false);
+}
+function importWorkers(input){
+  _readJSONFile(input, function(data){
+    // Accept either a bare array or a backup-shaped object with .workers
+    var list = Array.isArray(data) ? data : (data && Array.isArray(data.workers) ? data.workers : null);
+    if(!list){ _ioNote('ioMsg', t('ioNoWorkersList'), true); return; }
+    var added=0, updated=0;
+    list.forEach(function(iw){
+      if(!iw || !iw.name) return;
+      var name = String(iw.name).trim();
+      if(!name) return;
+      var team = iw.team || '';
+      var existing = _workers.find(function(w){ return w.name.toLowerCase() === name.toLowerCase(); });
+      if(existing){
+        // Update team only if the imported file actually specifies one
+        if(team && existing.team !== team){ existing.team = team; updated++; }
+      } else {
+        _workers.push({ id: Date.now() + Math.random() + '', name: name, team: team });
+        added++;
+      }
+    });
+    saveWorkers();
+    renderWorkerManage();
+    renderWorkerPicker();
+    _ioNote('ioMsg', t('ioImportDone',{a:added,u:updated}), false);
+    toast(t('toastWorkersImported'));
+  }, 'ioMsg');
+}
+
+// ---- HISTORY ----
+function exportHistory(){
+  var h;
+  try{ h = JSON.parse(localStorage.getItem(HIST_KEY)||'[]'); }catch(e){ h=[]; }
+  if(!h.length){ _ioNote('histIoMsg', t('ioNoHistory'), true); return; }
+  _downloadJSON(h, 'RandomDraw_History_' + _todayStr() + '.json');
+  _ioNote('histIoMsg', t('ioEmailNote'), false);
+}
+// Build a stable signature for a history entry to detect duplicates
+function _histKey(entry){
+  var ts = entry.ts || '';
+  var title = (entry.title||'').toLowerCase();
+  var winners = (entry.winners||[]).map(function(x){ return String(x).toLowerCase(); }).join('|');
+  return ts + '::' + title + '::' + winners;
+}
+function importHistory(input){
+  _readJSONFile(input, function(data){
+    var incoming = Array.isArray(data) ? data : (data && Array.isArray(data.history) ? data.history : null);
+    if(!incoming){ _ioNote('histIoMsg', t('ioNoHistoryFile'), true); return; }
+    var current;
+    try{ current = JSON.parse(localStorage.getItem(HIST_KEY)||'[]'); }catch(e){ current=[]; }
+    var seen = {};
+    current.forEach(function(e){ seen[_histKey(e)] = true; });
+    var added = 0;
+    incoming.forEach(function(e){
+      if(!e || !e.winners) return;
+      var k = _histKey(e);
+      if(seen[k]) return;          // skip duplicates
+      seen[k] = true;
+      current.push(e);
+      added++;
+    });
+    // Sort newest first (by ts), then cap
+    current.sort(function(a,b){ return new Date(b.ts||0) - new Date(a.ts||0); });
+    if(current.length > HIST_MAX) current = current.slice(0, HIST_MAX);
+    try{ localStorage.setItem(HIST_KEY, JSON.stringify(current)); }catch(e){}
+    loadHistory();
+    _ioNote('histIoMsg', t('ioHistMerged',{a:added}), false);
+    toast(t('toastHistImported'));
+  }, 'histIoMsg');
+}
+
+// ---- FULL BACKUP ----
+function exportBackup(){
+  var h;
+  try{ h = JSON.parse(localStorage.getItem(HIST_KEY)||'[]'); }catch(e){ h=[]; }
+  var backup = {
+    app: 'RandomDrawGenerator',
+    version: APP_VER,
+    exported: new Date().toISOString(),
+    workers: _workers.map(function(w){ return { id:w.id, name:w.name, team:w.team||'' }; }),
+    history: h
+  };
+  _downloadJSON(backup, 'RandomDraw_Backup_' + _todayStr() + '.json');
+  _ioNote('ioMsg', EMAIL_NOTE, false);
+}
+function restoreBackup(input){
+  _readJSONFile(input, function(data){
+    if(!data || (!Array.isArray(data.workers) && !Array.isArray(data.history))){
+      _ioNote('ioMsg', t('ioNotBackup'), true); return;
+    }
+    if(!confirm(t('ioConfirmRestore'))) return;
+    // Replace workers
+    if(Array.isArray(data.workers)){
+      _workers = data.workers.map(function(w){
+        return { id: w.id || (Date.now()+Math.random()+''), name: w.name||'', team: w.team||'' };
+      }).filter(function(w){ return w.name; });
+      saveWorkers();
+    }
+    // Replace history
+    if(Array.isArray(data.history)){
+      var h = data.history.slice();
+      h.sort(function(a,b){ return new Date(b.ts||0) - new Date(a.ts||0); });
+      if(h.length > HIST_MAX) h = h.slice(0, HIST_MAX);
+      try{ localStorage.setItem(HIST_KEY, JSON.stringify(h)); }catch(e){}
+    }
+    _selected.clear();
+    // Refresh all UI
+    renderWorkerManage();
+    renderWorkerPicker();
+    loadHistory();
+    _ioNote('ioMsg', t('ioBackupRestored'), false);
+    toast(t('toastBackupRestored'));
+  }, 'ioMsg');
+}
+
+// ===== UTILS =====
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+var _toastT;
+function toast(msg){
+  var el = document.getElementById('toastEl');
+  if(!el){ el=document.createElement('div'); el.id='toastEl';
+    el.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(60px);'+
+    'background:var(--sur);border:1px solid var(--brd2);color:var(--txt);padding:10px 20px;'+
+    'border-radius:40px;font-size:13px;transition:transform .3s;z-index:999;white-space:nowrap;max-width:90vw;text-align:center';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.transform = 'translateX(-50%) translateY(0)';
+  clearTimeout(_toastT);
+  _toastT = setTimeout(function(){ el.style.transform = 'translateX(-50%) translateY(60px)'; }, 2500);
+}
+
+// ===== START =====
+init();
+</script>
+</body>
+</html>
